@@ -7,6 +7,7 @@
 import re
 from lxml.html import tostring, html5parser
 import warnings
+import unicodedata
 
 
 def prepare_cc():
@@ -37,6 +38,11 @@ CC = prepare_cc()
 def remove_cc(text):
     r"""Remove control characters (except for \t, \r, \n)."""
     return CC.sub('', text)
+
+
+def remove_noncharacters(text):
+    """Remove unassigned and noncharacter code points."""
+    return ''.join(c for c in text if unicodedata.category(c) != 'Cn')
 
 
 def sanitize_entity(text):
@@ -101,6 +107,7 @@ def sanitize(text):
         return text
     text = sanitize_entity(text)
     text = remove_cc(text)
+    text = remove_noncharacters(text)
     text = html2text(text)
     if isna(text) or not isvalid(text):
         return None
